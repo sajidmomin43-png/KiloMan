@@ -226,31 +226,43 @@ const GameCanvas: React.FC<GameCanvasProps> = ({ gameState, setGameState, jumpMo
     ctx.ellipse(cx, y + p.height, p.width / 1.5, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Body Color
-    ctx.fillStyle = '#eab308'; // Yellow 500
-
     // Animation Offset
     const bob = Math.sin(frameCountRef.current * 0.2) * (Math.abs(p.vx) > 0.1 ? 3 : 1);
-
-    // Legs
-    const legOffset = Math.sin(frameCountRef.current * 0.4) * 10 * (Math.abs(p.vx) > 0.1 ? 1 : 0);
-    ctx.fillRect(cx - 8 + legOffset, y + 30, 6, 20); // Left Leg
-    ctx.fillRect(cx + 2 - legOffset, y + 30, 6, 20); // Right Leg
-
-    // Torso
-    ctx.fillRect(cx - 10, y + 15 + bob, 20, 20);
-
-    // Head
-    ctx.fillStyle = '#fef08a'; // Yellow 200
-    ctx.beginPath();
-    ctx.arc(cx, y + 10 + bob, 12, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Eyes (Directional)
-    ctx.fillStyle = '#000';
-    const eyeDir = p.facing === 1 ? 4 : -4;
-    ctx.fillRect(cx + eyeDir - 2, y + 8 + bob, 4, 4);
-
+    
+    if (avatarRef.current) {
+      if (p.facing === -1) {
+        ctx.save();
+        ctx.scale(-1, 1);
+        ctx.drawImage(avatarRef.current, - (x + p.width), y + bob, p.width, p.height);
+        ctx.restore();
+      } else {
+        ctx.drawImage(avatarRef.current, x, y + bob, p.width, p.height);
+      }
+    } else {
+      // Fallback to shapes
+      // Body Color
+      ctx.fillStyle = '#eab308'; // Yellow 500
+    
+      // Legs
+      const legOffset = Math.sin(frameCountRef.current * 0.4) * 10 * (Math.abs(p.vx) > 0.1 ? 1 : 0);
+      ctx.fillRect(cx - 8 + legOffset, y + 30, 6, 20); // Left Leg
+      ctx.fillRect(cx + 2 - legOffset, y + 30, 6, 20); // Right Leg
+    
+      // Torso
+      ctx.fillRect(cx - 10, y + 15 + bob, 20, 20);
+    
+      // Head
+      ctx.fillStyle = '#fef08a'; // Yellow 200
+      ctx.beginPath();
+      ctx.arc(cx, y + 10 + bob, 12, 0, Math.PI * 2);
+      ctx.fill();
+    
+      // Eyes (Directional)
+      ctx.fillStyle = '#000';
+      const eyeDir = p.facing === 1 ? 4 : -4;
+      ctx.fillRect(cx + eyeDir - 2, y + 8 + bob, 4, 4);
+    }
+    
     ctx.restore();
   };
 
